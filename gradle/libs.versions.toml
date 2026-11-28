@@ -1,7 +1,6 @@
 [versions]
-processor = "2026.4.xx-SNAPSHOT"
-parser = "2026.3-SNAPSHOT"
-#parser = "2026.2"
+processor = "2026.4.x-SNAPSHOT"
+parser = "2026.3"
 api = "2024.2"
 
 [libraries]
