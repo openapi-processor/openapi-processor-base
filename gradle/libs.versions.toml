@@ -1,5 +1,5 @@
 [versions]
-processor = "2026.4.x-SNAPSHOT"
+processor = "2026.4"
 parser = "2026.3"
 api = "2024.2"
 
