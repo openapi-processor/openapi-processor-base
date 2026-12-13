@@ -31,12 +31,13 @@ class EndpointResponse(
     private val successes: List<ResponseWithStatus> = listOf()
 ): EndpointResponseStatus {
 
-    val success: Response
+    @Deprecated("use successes", replaceWith = ReplaceWith("successes"))
+    private val success: Response
         get() = main.response
 
     // todo all have the same, maybe pass as parameter
     val contentType: String
-        get() = success.contentType
+        get() = contentTypes.first()
 
     override val statusCode: HttpStatus
         get() {
@@ -120,8 +121,8 @@ class EndpointResponse(
     val contentTypes: Set<String>
         get() {
             val result = mutableSetOf<String>()
-            if (!success.empty) {
-                result.add(success.contentType)
+            successes.forEach {
+                result.add(it.response.contentType)
             }
 
             errors.forEach {
