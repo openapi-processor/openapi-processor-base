@@ -22,6 +22,11 @@ class AnyOneOfObjectDataType(
     }
 
     override fun getTypeName(): String {
+        val types = getTypes()
+
+        if (types.size == 1)
+            return types.first().getTypeName()
+
         return "Object"
     }
 
@@ -30,11 +35,23 @@ class AnyOneOfObjectDataType(
     }
 
     override fun getImports(): Set<String> {
-        return emptySet()
+        val types = getTypes()
+
+        if (types.size == 1)
+            return types.first().getImports()
+
+        return setOf("java.lang.Object")
     }
 
     fun forEach(action: (dataType: DataType) -> Unit) {
         for (i in items) action(i)
     }
 
+    private fun getTypes(): List<DataType> {
+        return items.filter {
+            it !is NoDataType
+        }.distinctBy {
+            it.getTypeName()
+        }
+    }
 }
