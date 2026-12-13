@@ -5,7 +5,6 @@
 
 package io.openapiprocessor.core.model
 
-import io.openapiprocessor.core.model.datatypes.AnyOneOfObjectDataType
 import io.openapiprocessor.core.model.datatypes.ResultDataType
 import io.openapiprocessor.core.processor.mapping.ResultStyle
 import io.openapiprocessor.core.writer.java.CodeSnippet
@@ -68,17 +67,15 @@ class EndpointResponse(
      * @return the response data type in the requested style
      */
     fun getResponseType(style: ResultStyle): CodeSnippet {
-        if (isAnyOneOfResponse())
-            return getMultiResponse()
+        val responses = getDistinctResponses()
 
         if (style == ResultStyle.ALL && errors.isNotEmpty())
-            return getMultiResponse()
+            return getMultiResponse(responses)
 
-        val distinct = getDistinctResponseTypes()
-        if (distinct.size > 1)
-            return getMultiResponse()
+        if (responses.size > 1)
+            return getMultiResponse(responses)
 
-        return getSingleResponse()
+        return getSingleResponse(responses)
     }
 
     /**
@@ -133,31 +130,33 @@ class EndpointResponse(
             return result
         }
 
-    private fun isAnyOneOfResponse(): Boolean {
-        return success.responseType is AnyOneOfObjectDataType
-    }
-
     /**
      * Object or ResultDataType<?> if wrapped
      */
-    private fun getMultiResponse(): CodeSnippet {
-        val rt = success.responseType
-        if (rt is ResultDataType) {
-            return CodeSnippet(rt.getNameMulti(), rt.getImportsMulti())
+    private fun getMultiResponse(responses: List<ResponseWithStatus>): CodeSnippet {
+        if (responses.size == 1) {
+            val responseType = responses.first().response.responseType
+            if (responseType is ResultDataType) {
+                return CodeSnippet(responseType.getNameMulti(), responseType.getImportsMulti())
+            }
         }
+
         return CodeSnippet("Object", setOf("java.lang.Object"))
     }
 
-    private fun getSingleResponse(): CodeSnippet {
-        val types = getDistinctResponseTypes()
-            .map { r -> r.response.responseType.getTypeName() }
+    private fun getSingleResponse(responses: List<ResponseWithStatus>): CodeSnippet {
+        check(responses.size == 1) {
+            "ambiguous response types: ${responses.joinToString(", ") { 
+                it.response.responseType.getTypeName()
+            }}"
+        }
 
-        check(types.size == 1) { "ambiguous response types: $types" }
+        val responseType = responses.first().response.responseType
 
-        return CodeSnippet(types.first(), success.imports)
+        return CodeSnippet(responseType.getTypeName(), responseType.getImports())
     }
 
-    private fun getDistinctResponseTypes(): List<ResponseWithStatus> {
+    private fun getDistinctResponses(): List<ResponseWithStatus> {
         return successes.distinctBy { statusResponse ->  statusResponse.response.responseType.getTypeName() }
     }
 }

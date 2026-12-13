@@ -16,12 +16,15 @@ import io.openapiprocessor.core.writer.java.CodeSnippet
 
 class EndpointResponseSpec: StringSpec({
 
-    "anyOf/oneOf always uses multi response" {
+    "anyOf/oneOf uses multi response with multiple types" {
         val rw = ResponseWithStatus(
             "200",
             Response(
                 "application/json",
-                AnyOneOfObjectDataType("Foo", "pkg", "anyOf")))
+                AnyOneOfObjectDataType("Foo", "pkg", "anyOf", listOf(
+                    StringDataType(),
+                    IntegerDataType()
+                ))))
 
         val er = EndpointResponse(
             rw,
@@ -30,6 +33,27 @@ class EndpointResponseSpec: StringSpec({
         )
 
         val expected = CodeSnippet("Object", setOf("java.lang.Object"))
+        er.getResponseType(ResultStyle.ALL) shouldBe expected
+        er.getResponseType(ResultStyle.SUCCESS) shouldBe expected
+    }
+
+    "anyOf/oneOf uses single response when it only has a single non null type" {
+        val rw = ResponseWithStatus(
+            "200",
+            Response(
+                "application/json",
+                AnyOneOfObjectDataType("Foo", "pkg", "anyOf", listOf(
+                    StringDataType(),
+                    NoDataType(DataTypeName("NoData"), "pkg")
+                ))))
+
+        val er = EndpointResponse(
+            rw,
+            emptySet(),
+            listOf(rw)
+        )
+
+        val expected = CodeSnippet("String", setOf("java.lang.String"))
         er.getResponseType(ResultStyle.ALL) shouldBe expected
         er.getResponseType(ResultStyle.SUCCESS) shouldBe expected
     }
