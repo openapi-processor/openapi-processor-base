@@ -14,26 +14,16 @@ import io.openapiprocessor.core.writer.java.CodeSnippet
  */
 class EndpointResponse(
     /**
-     * success response
+     * success responses
      */
-    @Deprecated("use successes", replaceWith = ReplaceWith("successes"))
-    private val main: ResponseWithStatus,
+    private val successes: List<ResponseWithStatus> = listOf(),
 
     /**
      * additional (error) responses
      */
     private val errors: Set<ResponseWithStatus>,
 
-    /**
-     * todo replace main
-     * success responses
-     */
-    private val successes: List<ResponseWithStatus> = listOf()
 ): EndpointResponseStatus {
-
-    @Deprecated("use successes", replaceWith = ReplaceWith("successes"))
-    private val success: Response
-        get() = main.response
 
     // todo all have the same, maybe pass as parameter
     val contentType: String
@@ -110,8 +100,9 @@ class EndpointResponse(
             return getResponseType(ResultStyle.SUCCESS).text
         }
 
+    // todo currently first, join all?
     val description: String?
-    get() = success.description
+    get() = successes.firstOrNull()?.response?.description
 
     /**
      * returns a list with all content types.

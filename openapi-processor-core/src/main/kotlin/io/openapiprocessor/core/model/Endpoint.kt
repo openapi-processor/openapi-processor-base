@@ -144,7 +144,7 @@ class Endpoint(
         val errors = getErrorResponses()
 
         return successes.map { (_, statusResponses) ->
-            EndpointResponse(statusResponses.first(), errors, statusResponses)
+            EndpointResponse(statusResponses, errors)
         }
     }
 

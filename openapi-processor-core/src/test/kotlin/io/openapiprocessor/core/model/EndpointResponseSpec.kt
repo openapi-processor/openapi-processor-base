@@ -27,10 +27,8 @@ class EndpointResponseSpec: StringSpec({
                 ))))
 
         val er = EndpointResponse(
-            rw,
-            emptySet(),
-            listOf(rw)
-        )
+            listOf(rw),
+            emptySet())
 
         val expected = CodeSnippet("Object", setOf("java.lang.Object"))
         er.getResponseType(ResultStyle.ALL) shouldBe expected
@@ -48,10 +46,8 @@ class EndpointResponseSpec: StringSpec({
                 ))))
 
         val er = EndpointResponse(
-            rw,
-            emptySet(),
-            listOf(rw)
-        )
+            listOf(rw),
+            emptySet())
 
         val expected = CodeSnippet("String", setOf("java.lang.String"))
         er.getResponseType(ResultStyle.ALL) shouldBe expected
@@ -66,11 +62,10 @@ class EndpointResponseSpec: StringSpec({
                 StringDataType()))
 
         val er = EndpointResponse(
-            rw,
+            listOf(rw),
             setOf(ResponseWithStatus(
                 "500", Response("text/plain", StringDataType())
-            )),
-            listOf(rw)
+            ))
         )
 
         val expected = CodeSnippet("Object", setOf("java.lang.Object"))
@@ -92,9 +87,8 @@ class EndpointResponseSpec: StringSpec({
                             documentation = Documentation())))))
 
         val er = EndpointResponse(
-            rw,
-            emptySet(),
-            listOf(rw))
+            listOf(rw),
+            emptySet())
 
         er.getResponseType(ResultStyle.ALL) shouldBe CodeSnippet("Foo", setOf("pkg.Foo"))
     }
@@ -114,13 +108,12 @@ class EndpointResponseSpec: StringSpec({
                             documentation = Documentation())))))
 
         val er = EndpointResponse(
-            rw,
+            listOf(rw),
             setOf(
                 ResponseWithStatus(
                     "404",
                     Response("text/plain", StringDataType())
-            )),
-            listOf(rw)
+            ))
         )
 
         er.getResponseType(ResultStyle.SUCCESS) shouldBe CodeSnippet("Foo", setOf("pkg.Foo"))
@@ -140,11 +133,10 @@ class EndpointResponseSpec: StringSpec({
         )
 
         val er = EndpointResponse(
-            rw,
+            listOf(rw),
             setOf(ResponseWithStatus(
                 "500", Response("text/plain", StringDataType())
-            )),
-            listOf(rw)
+            ))
         )
 
         er.getResponseType(ResultStyle.ALL) shouldBe CodeSnippet("ResultWrapper<?>", setOf("http.ResultWrapper"))
@@ -156,11 +148,10 @@ class EndpointResponseSpec: StringSpec({
             Response("application/json", StringDataType()))
 
         val er = EndpointResponse(
-            rw,
+            listOf(rw),
             setOf(ResponseWithStatus(
                 "500", Response("text/plain", StringDataType())
-            )),
-            listOf(rw)
+            ))
         )
 
         er.hasSingleResponse(ResultStyle.SUCCESS) shouldBe true
@@ -172,11 +163,10 @@ class EndpointResponseSpec: StringSpec({
             Response("application/json", StringDataType()))
 
         val er = EndpointResponse(
-            rw,
+            listOf(rw),
             setOf(ResponseWithStatus(
                 "500", Response("text/plain", StringDataType())
-            )),
-            listOf(rw)
+            ))
         )
 
         er.hasSingleResponse(ResultStyle.SUCCESS) shouldBe false
@@ -188,11 +178,10 @@ class EndpointResponseSpec: StringSpec({
             Response("application/json", StringDataType()))
 
         val er = EndpointResponse(
-            rw,
+            listOf(rw),
             setOf(ResponseWithStatus(
                 "500", Response("text/plain", StringDataType())
-            )),
-            listOf(rw)
+            ))
         )
 
         er.hasSingleResponse(ResultStyle.ALL) shouldBe false
