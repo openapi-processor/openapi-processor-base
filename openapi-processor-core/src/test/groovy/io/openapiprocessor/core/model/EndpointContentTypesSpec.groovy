@@ -67,7 +67,7 @@ class EndpointContentTypesSpec extends Specification {
         }
 
         expect:
-        endpoint.getProducesContentTypes ('204') == [] as Set
+        endpoint.getProducesContentTypes ('204') == [EmptyResponseKt.EMPTY_CONTENT_TYPE] as Set
     }
 
     void "provides producing content types" () {
