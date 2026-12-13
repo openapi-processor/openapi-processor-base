@@ -39,7 +39,7 @@ class Schema(val schema: Schema31) : OpenApiSchema {
             return null
         }
 
-        return schema.type.first { it != "null" }
+        return schema.type.firstOrNull { it != "null" }
     }
 
     override fun getFormat(): String? = schema.format
