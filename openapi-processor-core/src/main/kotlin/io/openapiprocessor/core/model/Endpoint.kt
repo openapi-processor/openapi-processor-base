@@ -87,6 +87,7 @@ class Endpoint(
     @Deprecated("only used in test")
     fun getProducesContentTypes (status: String): Set<String> {
         return endpointResponses
+            .filter { it. statusCode == status }
             .flatMap { it.contentTypes }
             .toSet()
     }
